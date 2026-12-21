@@ -1,0 +1,36 @@
+# Виртуальные окружения и кеш Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Локальная конфигурация Flask и переменные окружения
+/instance/
+.env
+.env.*
+!.env.example
+.flaskenv
+
+# Базы SQLite и их служебные файлы
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Результаты тестов и журналы
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# Презентации и локальные экспорты диаграмм
+/output/
+
+# Настройки редакторов и системные файлы
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
