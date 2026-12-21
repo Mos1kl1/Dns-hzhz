@@ -60,7 +60,7 @@
                 </form>
               </td>
             {% else %}
-              <td>—</td>
+              <td><a href="{{ url_for('restocks.create', product_id=product.id) }}">Заявка на пополнение</a></td>
             {% endif %}
           </tr>
         {% else %}

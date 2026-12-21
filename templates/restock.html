@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
+  {% if products %}
+    <form method="post">
+      {{ csrf_input() }}
+      <div class="scroll">
+        <table class="sale-lines">
+          <thead>
+            <tr><th>Товар</th><th>Поставщик</th><th class="number">На складе, шт.</th><th>Заказать, шт.</th><th>Действие</th></tr>
+          </thead>
+          <tbody id="restock-lines">
+            {% for selected, quantity in lines %}
+              {% set current = products.get(selected) %}
+              <tr>
+                <td>
+                  <select name="product_id" aria-label="Товар" required>
+                    <option value="">Выберите товар</option>
+                    {% for key, p in products.items() %}
+                      <option value="{{ key }}" data-supplier="{{ p.supplier }}" data-stock="{{ p.stock }}"
+                              {% if key == selected %}selected{% endif %}>{{ p.sku }} — {{ p.name }}</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td class="supplier">{{ current.supplier if current else '—' }}</td>
+                <td class="number stock">{{ current.stock if current else '—' }}</td>
+                <td><input type="number" name="quantity" aria-label="Количество" min="1" step="1" value="{{ quantity }}" required></td>
+                <td><button class="link remove" type="button">Убрать</button></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="sale-controls">
+        <button class="secondary" type="button" id="add-line">Добавить товар</button>
+      </div>
+      <label class="sale-reason">Комментарий (необязательно)
+        <input name="comment" maxlength="500" value="{{ request.form.get('comment', '') }}">
+      </label>
+      <div class="actions sale-controls">
+        <button>Отправить на рассмотрение</button>
+        <a href="{{ url_for('table', name=active) }}">Назад</a>
+      </div>
+    </form>
+    <script src="{{ url_for('static', filename='restocks.js') }}"></script>
+  {% else %}
+    <p>В каталоге пока нет активных товаров с поставщиком.</p>
+  {% endif %}
+{% endblock %}

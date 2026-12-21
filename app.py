@@ -9,6 +9,7 @@ from catalog import catalog
 from db import close_db, init_db
 from employees import ROLES, create_admin, demo_accounts, employees
 from repairs import repairs
+from restocks import restocks
 from sales import sales
 from tables import ACCESS, TITLES, display, table
 
@@ -34,6 +35,7 @@ def create_app(test_config=None):
     app.register_blueprint(catalog)
     app.register_blueprint(sales)
     app.register_blueprint(repairs)
+    app.register_blueprint(restocks)
     app.add_url_rule("/tables/<name>", "table", table)
     app.jinja_env.globals.update(roles=ROLES, titles=TITLES, access=ACCESS, csrf_token=csrf_token)
     app.add_template_filter(display)

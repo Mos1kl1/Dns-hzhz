@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    <a href="{{ url_for('table', name=active) }}">К списку заявок</a>
+  </div>
+  <p class="actions">
+    <strong>{{ statuses[entry.status] }}</strong><span>{{ entry.created_at }} (UTC)</span>
+    <span>Продавец — {{ entry.seller }}</span>
+  </p>
+  {% if entry.comment %}<p>{{ entry.comment }}</p>{% endif %}
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Артикул</th><th>Товар</th><th>Поставщик</th><th class="number">Заявлено, шт.</th></tr></thead>
+      <tbody>
+        {% for line in lines %}
+          <tr>
+            <td>{{ line.sku }}</td><td>{{ line.name }}{% if line.is_archived %} (в архиве){% endif %}</td>
+            <td>{{ line.supplier }}</td><td class="number">{{ line.quantity }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if targets %}
+    <form method="post" action="{{ url_for('restocks.change_status', request_id=entry.id) }}">
+      {{ csrf_input() }}
+      {% if 'received' in targets %}<p>Подтверждайте получение, когда поступили все позиции заявки.</p>{% endif %}
+      <label class="sale-reason">Комментарий (необязательно)<input name="comment" maxlength="500"></label>
+      <div class="actions sale-controls">
+        {% for key in targets %}
+          <button name="status" value="{{ key }}" {% if key in ['cancelled','rejected'] %}class="secondary"{% endif %}>{{ buttons[key] }}</button>
+        {% endfor %}
+      </div>
+    </form>
+  {% endif %}
+  <h2>История заявки</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Время (UTC)</th><th>Сотрудник</th><th>Статус</th><th>Изменения</th><th>Комментарий</th></tr></thead>
+      <tbody>
+        {% for event in history %}
+          <tr>
+            <td>{{ event.changed_at }}</td><td>{{ event.employee }}</td><td>{{ statuses[event.status] }}</td>
+            <td class="changes">{{ event.details }}</td><td>{{ event.comment or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

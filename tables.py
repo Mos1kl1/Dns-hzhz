@@ -3,10 +3,24 @@ from flask import abort, g, render_template
 from catalog import category_list, product_list
 from db import get_db
 from repairs import ACTIONS as REPAIR_ACTIONS, repair_list
+from restocks import STATUSES as RESTOCK_STATUSES, request_list
 from sales import ACTIONS, money
 
-TITLES = {'products': 'Товары', 'categories': 'Категории', 'sales': 'Продажи', 'sale_items': 'Позиции продаж', 'repairs': 'Заявки на ремонт', 'change_history': 'История изменений', 'employees': 'Сотрудники'}
-ACCESS = {'admin': ('products', 'categories', 'sales', 'sale_items', 'repairs', 'change_history', 'employees'), 'seller': ('products', 'categories', 'sales', 'sale_items', 'repairs'), 'technician': ('repairs',)}
+TITLES = {
+    "products": "Товары",
+    "categories": "Категории",
+    "restocks": "Заявки на пополнение",
+    "sales": "Продажи",
+    "sale_items": "Позиции продаж",
+    "repairs": "Заявки на ремонт",
+    "change_history": "История изменений",
+    "employees": "Сотрудники",
+}
+ACCESS = {
+    "admin": tuple(TITLES),
+    "seller": ("products", "categories", "restocks", "sales", "sale_items", "repairs"),
+    "technician": ("repairs",),
+}
 
 # Заголовки таблиц задаются в запросах. Имена таблиц и полей из URL в SQL не попадают.
 QUERIES = {
@@ -40,6 +54,8 @@ def table(name):
     role = g.user["role"]
     if name not in ACCESS[role]:
         abort(403)
+    if name == "restocks":
+        return request_list()
     if name == "repairs":
         return repair_list()
     if name == "products":
@@ -64,6 +80,8 @@ def display(value, column, table_name):
     if column.endswith(", ₽"):
         return money(value)
     if column == "Действие":
+        if value.startswith("restock_"):
+            return RESTOCK_STATUSES[value.removeprefix("restock_")]
         return REPAIR_ACTIONS.get(value, ACTIONS.get(value, value))
     if column == "Статус":
         return {"cancelled": "Отменена", "completed": "Проведена"}.get(value, value)
