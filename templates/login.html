@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="login">
+    <h1>{{ title }}</h1>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" class="form">
+      {{ csrf_input() }}
+      <label>Логин
+        <input name="login" value="{{ login }}" autocomplete="username" maxlength="40" required autofocus>
+      </label>
+      <label>Пароль
+        <input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      </label>
+      <button>Войти</button>
+    </form>
+  </section>
+{% endblock %}

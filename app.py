@@ -4,7 +4,9 @@ from pathlib import Path
 
 from flask import Flask, g, redirect, render_template, url_for
 
+from auth import auth, csrf_token
 from db import close_db, init_db
+from employees import ROLES, create_admin, demo_accounts
 
 
 def create_app(test_config=None):
@@ -20,7 +22,11 @@ def create_app(test_config=None):
 
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
-    app.cli.add_command(init_db)
+    for command in (init_db, create_admin, demo_accounts):
+        app.cli.add_command(command)
+
+    app.register_blueprint(auth)
+    app.jinja_env.globals.update(roles=ROLES, titles={}, access={role: () for role in ROLES}, csrf_token=csrf_token)
 
     @app.get("/")
     def index():
