@@ -75,7 +75,7 @@
 Для таблиц STRICT нужны Python 3.10+ и SQLite 3.37+ в модуле Python `sqlite3`.
 
 ```sh
-cd "$HOME/Desktop/3 курс/ИС/dns_store"
+cd "dns_store"
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
