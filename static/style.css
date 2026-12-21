@@ -1,0 +1,145 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: white;
+  color: #21262d;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+.container { width: min(1180px, 94%); margin: auto; }
+header { border-bottom: 1px solid #d5d9de; }
+.bar, .account, .heading, nav, .brand, .actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.bar, .heading { justify-content: space-between; }
+.bar { padding: 18px 0; }
+.brand { color: inherit; text-decoration: none; font-weight: 600; font-size: 17px; flex-wrap: nowrap; }
+.brand b { color: #ea6100; font: italic 900 29px Arial, sans-serif; letter-spacing: -1px; }
+small { color: #586370; display: block; font-size: 13px; }
+nav { gap: 0 24px; }
+nav a {
+  text-decoration: none;
+  color: #39424c;
+  border-bottom: 3px solid transparent;
+  padding: 10px 0;
+}
+nav a:hover, nav a[aria-current] { border-color: #ef710a; color: #15181b; }
+nav a[aria-current] { font-weight: 600; }
+main { padding: 30px 0 60px; }
+h1 { font-size: 25px; line-height: 1.25; margin: 0 0 20px; }
+.heading { margin-bottom: 20px; }
+.heading h1 { margin: 0; }
+a { color: #185ba4; text-underline-offset: 3px; }
+.scroll { overflow: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 9px 13px; border: 1px solid #d6dae0; overflow-wrap: break-word; }
+th { background: #f4f5f7; font-weight: 600; white-space: nowrap; }
+tr:hover { background: #fffaf5; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { padding: 28px; color: #606974; text-align: center; }
+.form { max-width: 430px; display: grid; gap: 17px; }
+.login { margin: 6vh auto 0; max-width: 370px; border: 1px solid #d6dae0; padding: 28px; border-radius: 6px; }
+label { display: grid; gap: 6px; font-weight: 500; }
+input, select, button, .button {
+  background: white;
+  border: 1px solid #bcc3cb;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  padding: 9px 11px;
+}
+input, select { width: 100%; min-width: 0; font-weight: 400; }
+button, .button {
+  background: #ff851b;
+  border-color: #fa8015;
+  color: #21180d;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 9px 17px;
+}
+button:hover, .button:hover { background: #ff982f; }
+.secondary { background: white; border-color: #c8cdd3; color: inherit; font-weight: 400; padding: 6px 13px; }
+.secondary:hover { background: #f4f5f7; }
+:focus-visible { outline: 2px solid #1864b4; outline-offset: 2px; }
+.notice { padding: 10px 12px; color: #1d5937; background: #eef9f1; margin: 0 0 18px; }
+.error { color: #a72616; }
+.notice.error { background: #fff2ef; }
+@media (max-width: 700px) {
+  .bar, nav { gap: 10px 16px; }
+  nav { gap: 0 16px; }
+  .account { width: 100%; justify-content: space-between; }
+  .brand { font-size: 15px; }
+  main { padding-top: 21px; }
+  .login { margin-top: 20px; padding: 20px; }
+  th, td { padding: 8px; }
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.filters label { min-width: 0; max-width: 100%; }
+.filters label:first-child { flex: 1 1 260px; max-width: 385px; }
+.filters select, .filters input, .filters button { height: 41px; }
+.filters select { max-width: 320px; }
+.filters a { padding: 9px 3px; }
+.row-actions { width: 1%; }
+.row-actions form { display: flex; gap: 14px; white-space: nowrap; }
+button.link {
+  color: #185ba4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  padding: 0;
+  border: none;
+  font: inherit;
+}
+@media (max-width: 700px) {
+  .filters label, .filters label:first-child { flex: 1 1 100%; max-width: 100%; }
+  .filters select { max-width: 100%; }
+}
+
+h2 { font-size: 20px; margin: 30px 0 14px; }
+.sale-controls { margin-top: 20px; }
+.sale-reason { max-width: 600px; margin-top: 20px; }
+.sale-lines select { min-width: 230px; }
+.sale-lines input { min-width: 80px; max-width: 120px; }
+.sale-lines td:first-child { width: 44%; }
+.sale-lines td:last-child { width: 1%; }
+.sale-lines button:disabled { color: #707680; cursor: default; text-decoration: none; }
+.changes { white-space: pre-line; min-width: 230px; }
+#total { margin-left: 6px; font-size: 18px; }
+
+.repair-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 760px;
+  gap: 16px;
+  align-items: start;
+}
+.repair-form .wide { grid-column: 1 / -1; }
+.repair-form textarea {
+  border: 1px solid #bcc3cb;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 400;
+  padding: 9px 11px;
+  resize: vertical;
+  width: 100%;
+}
+.repair-details { table-layout: fixed; }
+.repair-details th { width: 215px; white-space: normal; }
+.repair-details td { white-space: pre-line; overflow-wrap: anywhere; }
+.repair-actions { margin-top: 20px; }
+.repair-actions summary { cursor: pointer; }
+.repair-actions details form { margin-top: 10px; align-items: end; }
+@media (max-width: 650px) {
+  .repair-form { grid-template-columns: 1fr; }
+  .repair-details th { width: 40%; }
+}

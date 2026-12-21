@@ -1,0 +1,41 @@
+{% macro csrf_input() -%}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro -%}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'Магазин и сервисный центр' }} — DNS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="container bar">
+      <a class="brand" href="{{ url_for('index') }}"><b>DNS</b> Магазин и сервисный центр</a>
+      {% if g.user %}
+        <div class="account">
+          <div>{{ g.user.full_name }} <small>{{ roles[g.user.role] }}</small></div>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            {{ csrf_input() }}
+            <button class="secondary">Выйти</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+    {% if g.user %}
+      <nav class="container" aria-label="Таблицы">
+        {% for name in access[g.user.role] %}
+          <a href="{{ url_for('table', name=name) }}" {% if name == active %}aria-current="page"{% endif %}>{{ titles[name] }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
