@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="form">
+    {{ csrf_input() }}
+    <label>Название категории
+      <input name="name" maxlength="100" required value="{{ request.form.get('name', category.name if category else '') }}" autofocus>
+    </label>
+    <div class="actions">
+      <button>{{ 'Сохранить' if category else 'Добавить' }}</button>
+      <a href="{{ url_for('table', name='categories') }}">Отмена</a>
+    </div>
+  </form>
+{% endblock %}

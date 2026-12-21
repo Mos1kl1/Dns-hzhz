@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% set admin = g.user.role == 'admin' %}
+{% block content %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    {% if admin %}<a class="button" href="{{ url_for('catalog.product_form') }}">Добавить товар</a>{% endif %}
+  </div>
+  <form method="get" class="filters">
+    <label>Поиск
+      <input type="search" name="q" value="{{ filters.get('q', '') }}" placeholder="Артикул или наименование">
+    </label>
+    <label>Категория
+      <select name="category">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if filters.get('category') == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if admin %}
+      <label>Статус
+        <select name="status">
+          <option value="active">Активные</option>
+          <option value="archived" {% if archived %}selected{% endif %}>В архиве</option>
+        </select>
+      </label>
+    {% endif %}
+    <button class="secondary">Найти</button>
+    <a href="{{ url_for('table', name='products') }}">Сбросить</a>
+  </form>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>№</th><th>Артикул</th><th>Наименование</th><th>Категория</th><th>Поставщик</th>
+          <th class="number">Цена, ₽</th><th class="number">Остаток, шт.</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.sku }}</td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>{{ product.supplier }}</td>
+            <td class="number">{{ product.price_kopecks | display('Цена, ₽', active) }}</td>
+            <td class="number">{{ product.stock }}</td>
+            {% if admin %}
+              <td class="row-actions">
+                <form method="post" action="{{ url_for('catalog.archive', product_id=product.id, **filters) }}">
+                  {{ csrf_input() }}
+                  {% if archived %}
+                    <button class="link" name="archived" value="0">Вернуть из архива</button>
+                  {% else %}
+                    <a href="{{ url_for('catalog.product_form', product_id=product.id, **filters) }}">Изменить</a>
+                    <button class="link" name="archived" value="1">В архив</button>
+                  {% endif %}
+                </form>
+              </td>
+            {% else %}
+              <td>—</td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr><td class="empty" colspan="8">
+            {% if filters.get('q') or filters.get('category') %}По вашему запросу товаров не найдено.
+            {% elif archived %}В архиве пока нет товаров.
+            {% else %}В каталоге пока нет товаров.{% endif %}
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

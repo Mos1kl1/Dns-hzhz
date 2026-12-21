@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="form">
+    {{ csrf_input() }}
+    <label>Артикул
+      <input name="sku" maxlength="64" required value="{{ request.form.get('sku', product.sku if product else '') }}">
+    </label>
+    <label>Наименование
+      <input name="name" maxlength="160" required value="{{ request.form.get('name', product.name if product else '') }}">
+    </label>
+    {% set current = request.form.get('category_id', product.category_id|string if product else '') %}
+    <label>Категория
+      <select name="category_id" required>
+        <option value="">Выберите категорию</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if category.id|string == current %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% set supplier_id = request.form.get('supplier_id', product.supplier_id|string if product else '') %}
+    <label>Поставщик
+      <select name="supplier_id" required>
+        <option value="">Выберите поставщика</option>
+        {% for supplier in suppliers %}
+          <option value="{{ supplier.id }}" {% if supplier.id|string == supplier_id %}selected{% endif %}>{{ supplier.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% set price = '%d,%02d'|format(product.price_kopecks // 100, product.price_kopecks % 100) if product else '' %}
+    <label>Цена, ₽
+      <input name="price" inputmode="decimal" required placeholder="0,00" value="{{ request.form.get('price', price) }}">
+    </label>
+    {% if product %}
+      <input type="hidden" name="original_stock" value="{{ request.form.get('original_stock', product.stock) }}">
+    {% endif %}
+    <label>{{ 'Остаток' if product else 'Начальный остаток' }}, шт.
+      <input type="number" name="stock" min="0" {% if product %}max="{{ product.stock }}"{% endif %} step="1" required value="{{ request.form.get('stock', product.stock if product else 0) }}">
+      {% if product %}<small>Здесь можно уменьшить остаток. Для пополнения продавец создаёт заявку.</small>{% endif %}
+    </label>
+    <div class="actions">
+      <button>{{ 'Сохранить' if product else 'Добавить' }}</button>
+      <a href="{{ url_for('table', name='products', **filters) }}">Отмена</a>
+    </div>
+  </form>
+{% endblock %}
