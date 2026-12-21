@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if repair %}
+    <p>{{ repair.device_type }} — {{ repair.model }} · {{ statuses[repair.status] }}</p>
+    {% if g.user.role == 'technician' %}<p class="changes">Неисправность — {{ repair.problem }}</p>{% endif %}
+  {% endif %}
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="repair-form">
+    {{ csrf_input() }}
+    {% if repair %}<input type="hidden" name="revision" value="{{ repair.revision }}">{% endif %}
+    {% for key in ('customer_name', 'phone', 'device_type', 'model', 'serial_number') if key in allowed %}
+      <label>{{ labels[key] }}{% if key == 'serial_number' %} (если есть){% endif %}
+        <input type="{{ 'tel' if key == 'phone' else 'text' }}" name="{{ key }}"
+               value="{{ request.form.get(key, (repair[key] or '') if repair else '') }}"
+               maxlength="{{ 30 if key == 'phone' else 120 }}" {% if key != 'serial_number' %}required{% endif %}>
+      </label>
+    {% endfor %}
+    {% if 'technician_id' in allowed %}
+      {% set selected = request.form.get('technician_id', repair.technician_id|string if repair and repair.technician_id else '') %}
+      <label>Мастер
+        <select name="technician_id">
+          <option value="">Не назначен</option>
+          {% for uid, name in technicians.items() %}
+            <option value="{{ uid }}" {% if selected == uid|string %}selected{% endif %}>{{ name }} (№ {{ uid }})</option>
+          {% endfor %}
+        </select>
+        {% if repair and repair.technician_id and repair.technician_id not in technicians %}
+          <small>Прежний мастер недоступен. Назначьте другого сотрудника.</small>
+        {% endif %}
+      </label>
+    {% endif %}
+    {% for key in ('problem', 'diagnosis', 'work_done') if key in allowed %}
+      <label class="wide">{{ labels[key] }}
+        <textarea name="{{ key }}" rows="3" maxlength="2000" {% if key == 'problem' %}required{% endif %}>{{ request.form.get(key, (repair[key] or '') if repair else '') }}</textarea>
+      </label>
+    {% endfor %}
+    {% if 'cost' in allowed %}
+      {% set amount = repair.cost_kopecks %}
+      {% set price = '%d,%02d'|format(amount // 100, amount % 100) if amount is not none else '' %}
+      <label>Стоимость, ₽ (если известна)
+        <input name="cost" inputmode="decimal" value="{{ request.form.get('cost', price) }}" placeholder="0,00">
+      </label>
+    {% endif %}
+    {% if 'status' in allowed %}
+      <label>Статус
+        <select name="status">
+          {% for key in (repair.status, next_status.get(repair.status)) if key %}
+            <option value="{{ key }}" {% if request.form.get('status', repair.status) == key %}selected{% endif %}>{{ statuses[key] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <div class="actions wide">
+      <button>{{ 'Сохранить' if repair else 'Принять устройство' }}</button>
+      <a href="{{ url_for('repairs.detail', repair_id=repair.id) if repair else url_for('table', name='repairs') }}">Назад</a>
+    </div>
+  </form>
+{% endblock %}

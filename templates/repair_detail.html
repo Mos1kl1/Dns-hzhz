@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    <a href="{{ url_for('table', name='repairs') }}">К списку заявок</a>
+  </div>
+  <p class="actions">
+    <strong>{{ statuses[repair.status] }}</strong>
+    <span>{{ repair.accepted_at }} (UTC)</span>
+    <span>Принял — {{ repair.receiver }}</span>
+  </p>
+  <table class="repair-details">
+    <tbody>
+      {% for key, label in labels.items() if key != 'status' %}
+        <tr>
+          <th scope="row">{{ label }}</th>
+          {% if key == 'technician_id' %}
+            <td>{{ repair.technician or 'Не назначен' }}</td>
+          {% elif key == 'cost_kopecks' %}
+            <td>{% if repair[key] is not none %}{{ repair[key] | money }} ₽{% else %}Не указана{% endif %}</td>
+          {% else %}
+            <td>{{ repair[key] or '—' }}</td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not closed or g.user.role == 'admin' %}
+    <div class="actions repair-actions">
+      <a class="button" href="{{ url_for('repairs.form', repair_id=repair.id) }}">Изменить заявку</a>
+      {% if repair.status == 'ready' and g.user.role == 'seller' %}
+        <form method="post" action="{{ url_for('repairs.issue', repair_id=repair.id) }}">
+          {{ csrf_input() }}
+          <input type="hidden" name="revision" value="{{ repair.revision }}">
+          <button>Выдать устройство</button>
+        </form>
+      {% elif not closed and g.user.role == 'admin' %}
+        <details>
+          <summary class="error">Отменить заявку</summary>
+          <form method="post" class="actions" action="{{ url_for('repairs.cancel', repair_id=repair.id) }}">
+            {{ csrf_input() }}
+            <input type="hidden" name="revision" value="{{ repair.revision }}">
+            <label>Причина отмены (необязательно)<input name="reason" maxlength="500"></label>
+            <button class="secondary">Подтвердить отмену</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  {% endif %}
+  <h2>История изменений</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Время (UTC)</th><th>Сотрудник</th><th>Действие</th><th>Изменения</th></tr></thead>
+      <tbody>
+        {% for entry in history %}
+          <tr>
+            <td>{{ entry.changed_at }}</td><td>{{ entry.employee }}</td>
+            <td>{{ actions.get(entry.action, entry.action) }}</td>
+            <td class="changes">{{ entry.details }}{% if entry.reason %}<br>Причина — {{ entry.reason }}{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">История пуста.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
