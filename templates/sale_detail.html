@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    <a href="{{ url_for('table', name='sales') }}">К списку продаж</a>
+  </div>
+  <p class="actions">
+    <strong>{{ sale.status | display('Статус', 'sales') }}</strong>
+    <span>{{ sale.created_at }} (UTC)</span>
+    <span>Продавец — {{ sale.seller }}</span>
+  </p>
+  {% include "sale_items.html" %}
+  {% if sale.status == 'completed' and g.user.role == 'admin' %}
+    <div class="actions sale-controls">
+      <a class="button" href="{{ url_for('sales.edit', sale_id=sale.id) }}">Исправить продажу</a>
+      <a class="error" href="{{ url_for('sales.cancel', sale_id=sale.id) }}">Отменить продажу</a>
+    </div>
+  {% endif %}
+  <h2>История изменений</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Время (UTC)</th><th>Сотрудник</th><th>Действие</th><th>Изменения</th><th>Причина</th></tr></thead>
+      <tbody>
+        {% for entry in history %}
+          <tr>
+            <td>{{ entry.changed_at }}</td><td>{{ entry.employee }}</td>
+            <td>{{ actions.get(entry.action, entry.action) }}</td>
+            <td class="changes">{{ entry.details }}</td><td>{{ entry.reason or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

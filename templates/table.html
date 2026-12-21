@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    {% if active == 'sales' and g.user.role == 'seller' %}
+      <a class="button" href="{{ url_for('sales.create') }}">Новая продажа</a>
+    {% endif %}
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr>{% for field in columns %}<th scope="col">{{ field }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for field in columns %}
+              <td {% if field.endswith(', ₽') or field == 'Остаток, шт.' %}class="number"{% elif field == 'Изменения' %}class="changes"{% endif %}>
+                {% if (active == 'sales' and field == '№') or (field == '№ продажи' and row[field]) %}
+                  <a href="{{ url_for('sales.detail', sale_id=row[field]) }}">Продажа № {{ row[field] }}</a>
+                {% elif field == '№ пополнения' and row[field] %}
+                  <a href="{{ url_for('restocks.detail', request_id=row[field]) }}">Пополнение № {{ row[field] }}</a>
+                {% elif field == '№ ремонта' and row[field] %}
+                  <a href="{{ url_for('repairs.detail', repair_id=row[field]) }}">Заявка № {{ row[field] }}</a>
+                {% else %}
+                  {{ row[field] | display(field, active) }}
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% else %}
+          <tr><td class="empty" colspan="{{ columns|length }}">
+            {{ 'Вам пока не назначены заявки.' if g.user.role == 'technician' else 'Записей пока нет.' }}
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

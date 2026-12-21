@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
+  <form method="post" id="sale-form">
+    {{ csrf_input() }}
+    {% if sale %}<input type="hidden" name="revision" value="{{ sale.revision }}">{% endif %}
+    {% if cancel %}
+      <p>Все позиции вернутся на склад. Отменённую продажу нельзя будет исправить.</p>
+      {% include "sale_items.html" %}
+    {% else %}
+      {% if sale %}<p>Для прежних позиций сохраняется цена продажи. Для новых действует цена каталога.</p>{% endif %}
+      <div class="scroll">
+        <table class="sale-lines">
+          <thead>
+            <tr>
+              <th>Товар</th><th class="number">Доступно, шт.</th><th class="number">Цена, ₽</th>
+              <th>Количество, шт.</th><th class="number">Сумма, ₽</th><th>Действие</th>
+            </tr>
+          </thead>
+          <tbody id="lines">
+            {% for selected, quantity in rows %}
+              <tr>
+                <td>
+                  <select name="product_id" aria-label="Товар" required>
+                    <option value="">Выберите товар</option>
+                    {% for p in products %}
+                      <option value="{{ p.id }}" data-price="{{ p.price }}" data-available="{{ p.available }}"
+                              {% if p.id|string == selected %}selected{% endif %}>{{ p.sku }} — {{ p.name }}{% if p.is_archived %} (архив){% endif %}</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td class="number available">—</td>
+                <td class="number price">—</td>
+                <td><input type="number" min="1" step="1" name="quantity" value="{{ quantity }}" aria-label="Количество" required></td>
+                <td class="number subtotal">—</td>
+                <td><button class="link remove" type="button">Убрать</button></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="heading sale-controls">
+        <button id="add-line" type="button" class="secondary">Добавить товар</button>
+        <strong>Предварительная сумма <output id="total" aria-live="polite">0,00 ₽</output></strong>
+      </div>
+      <p id="warning" class="error" role="alert"></p>
+      <script src="{{ url_for('static', filename='sales.js') }}" defer></script>
+    {% endif %}
+    {% if sale %}
+      <label class="sale-reason">Причина {{ 'отмены' if cancel else 'исправления' }}
+        <input name="reason" required maxlength="500" value="{{ request.form.get('reason', '') }}">
+      </label>
+    {% endif %}
+    <div class="actions sale-controls">
+      <button type="submit">{{ 'Подтвердить отмену' if cancel else 'Сохранить исправление' if sale else 'Провести продажу' }}</button>
+      <a href="{{ url_for('sales.detail', sale_id=sale.id) if sale else url_for('table', name='sales') }}">Назад</a>
+    </div>
+  </form>
+{% endblock %}
