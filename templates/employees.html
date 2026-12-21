@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>{{ title }}</h1>
+    <a class="button" href="{{ url_for('employees.create') }}">Добавить сотрудника</a>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>№</th><th>Имя сотрудника</th><th>Логин</th><th>Роль</th><th>Доступ</th><th>Дата создания</th><th>Действие</th></tr>
+      </thead>
+      <tbody>
+        {% for employee in employees %}
+          <tr>
+            <td>{{ employee.id }}</td>
+            <td>{{ employee.full_name }}{% if employee.id == g.user.id %} (вы){% endif %}</td>
+            <td>{{ employee.login }}</td>
+            <td>{{ roles[employee.role] }}</td>
+            <td>{{ 'Разрешён' if employee.is_active else 'Отключён' }}</td>
+            <td>{{ employee.created_at }}</td>
+            <td><a href="{{ url_for('employees.edit', employee_id=employee.id) }}">Изменить</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

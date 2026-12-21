@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="form">
+    {{ csrf_input() }}
+    {% if employee %}
+      <div><strong>{{ employee.full_name }}</strong> ({{ employee.login }})</div>
+    {% else %}
+      <label>Имя сотрудника
+        <input name="full_name" value="{{ request.form.get('full_name', '') }}" maxlength="100" required>
+      </label>
+      <label>Логин
+        <input name="login" value="{{ request.form.get('login', '') }}" maxlength="40" autocomplete="off" required>
+        <small>Латинские буквы, цифры и знаки . _ -</small>
+      </label>
+    {% endif %}
+    {% set current = request.form.get('role', employee.role if employee else 'seller') %}
+    <label>Роль
+      <select name="role" required>
+        {% for role, name in roles.items() %}
+          <option value="{{ role }}" {% if role == current %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if employee %}
+      <label>Доступ
+        <select name="is_active" required>
+          <option value="1" {% if employee.is_active %}selected{% endif %}>Разрешён</option>
+          <option value="0" {% if not employee.is_active %}selected{% endif %}>Отключён</option>
+        </select>
+      </label>
+    {% endif %}
+    <label>{{ 'Новый пароль' if employee else 'Пароль' }}
+      <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" {% if not employee %}required{% endif %}>
+      <small>От 8 до 128 символов.{% if employee %} Оставьте поле пустым, чтобы сохранить пароль.{% endif %}</small>
+    </label>
+    {% if employee and employee.id == g.user.id %}
+      <small>После сохранения своей учётной записи потребуется войти заново.</small>
+    {% endif %}
+    <div class="actions">
+      <button>{{ 'Сохранить' if employee else 'Создать' }}</button>
+      <a href="{{ url_for('table', name='employees') }}">Отмена</a>
+    </div>
+  </form>
+{% endblock %}

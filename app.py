@@ -6,7 +6,8 @@ from flask import Flask, g, redirect, render_template, url_for
 
 from auth import auth, csrf_token
 from db import close_db, init_db
-from employees import ROLES, create_admin, demo_accounts
+from employees import ROLES, create_admin, demo_accounts, employees
+from tables import ACCESS, TITLES, display, table
 
 
 def create_app(test_config=None):
@@ -26,10 +27,15 @@ def create_app(test_config=None):
         app.cli.add_command(command)
 
     app.register_blueprint(auth)
-    app.jinja_env.globals.update(roles=ROLES, titles={}, access={role: () for role in ROLES}, csrf_token=csrf_token)
+    app.register_blueprint(employees)
+    app.add_url_rule("/tables/<name>", "table", table)
+    app.jinja_env.globals.update(roles=ROLES, titles=TITLES, access=ACCESS, csrf_token=csrf_token)
+    app.add_template_filter(display)
 
     @app.get("/")
     def index():
+        if ACCESS[g.user["role"]]:
+            return redirect(url_for("table", name=ACCESS[g.user["role"]][0]))
         return render_template("base.html")
 
     @app.errorhandler(sqlite3.OperationalError)

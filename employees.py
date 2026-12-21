@@ -72,3 +72,73 @@ def demo_accounts():
                 continue
             insert_employee(db, name, login, password, role)
             click.echo(f"{login} — создан.")
+
+
+employees.before_request(require_admin)
+
+
+def back_to_list():
+    return redirect(url_for("table", name="employees"))
+
+
+@employees.route("/new", methods=["GET", "POST"])
+def create():
+    error = None
+    if request.method == "POST":
+        try:
+            with get_db() as db:
+                begin_admin_write(db)
+                insert_employee(db, request.form.get("full_name", ""), request.form.get("login", "").strip(),
+                                request.form.get("password", ""), request.form.get("role"))
+        except ValueError as exc:
+            error = str(exc)
+        else:
+            flash("Сотрудник добавлен.")
+            return back_to_list()
+    return render_template("employee_form.html", active="employees", title="Новый сотрудник",
+                           employee=None, error=error), 400 if error else 200
+
+
+def update_employee(db, employee_id, role, active, password):
+    if role not in ROLES or active not in ("0", "1"):
+        raise ValueError("Проверьте роль и состояние учётной записи.")
+    new_hash = password_hash(password) if password else None
+    db.execute(
+        """UPDATE employees SET role = ?, is_active = ?, password_hash = COALESCE(?, password_hash),
+           session_version = session_version + 1 WHERE id = ?""",
+        (role, int(active), new_hash, employee_id),
+    )
+    if not db.execute("SELECT 1 FROM employees WHERE role = 'admin' AND is_active = 1").fetchone():
+        # Выход из блока with db по исключению откатит изменение целиком.
+        raise ValueError("Нельзя отключить последнего активного администратора или сменить ему роль.")
+
+
+@employees.route("/<int:employee_id>/edit", methods=["GET", "POST"])
+def edit(employee_id):
+    if employee_id > MAX_INTEGER:
+        abort(404)
+    db = get_db()
+    employee = db.execute(
+        "SELECT id, full_name, login, role, is_active FROM employees WHERE id = ?", (employee_id,)
+    ).fetchone()
+    if employee is None:
+        abort(404)
+
+    error = None
+    if request.method == "POST":
+        try:
+            with db:
+                begin_admin_write(db)
+                update_employee(db, employee_id, request.form.get("role"), request.form.get("is_active"),
+                                request.form.get("password", ""))
+        except ValueError as exc:
+            error = str(exc)
+        else:
+            if employee_id == g.user["id"]:
+                session.clear()
+                flash("Ваша учётная запись изменена. Войдите заново.")
+                return redirect(url_for("auth.login"))
+            flash("Изменения сохранены.")
+            return back_to_list()
+    return render_template("employee_form.html", active="employees", title="Изменение сотрудника",
+                           employee=employee, error=error), 400 if error else 200
